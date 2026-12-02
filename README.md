@@ -1,4 +1,4 @@
-# Cerdas Cermat Scoreboard
+# scoretrix
 
 Aplikasi desktop untuk menampilkan skor lomba cerdas cermat secara real-time dengan dual-window: **Display** (layar penonton) dan **Control Panel** (layar operator).
 
@@ -13,7 +13,7 @@ Scoreboard lomba cerdas cermat masih sering menggunakan metode manual (papan tul
 
 Aplikasi ini ditujukan untuk panitia lomba cerdas cermat di sekolah, kampus, pesantren, atau instansi yang membutuhkan scoreboard digital profesional — real-time, mudah dioperasikan, dan bisa dikustomisasi tampilannya sesuai tema acara.
 
-Cerdas Cermat Scoreboard menjawab semua masalah itu dengan menghadirkan aplikasi desktop dual-window yang bekerja sepenuhnya secara lokal tanpa perlu internet. Window Display menampilkan skor di layar penonton dengan animasi real-time, sementara Control Panel digunakan operator untuk mengatur skor, timer, menampilkan soal, dan kustomisasi tampilan. Aplikasi ini mendukung manajemen tim, timer countdown dengan suara, feedback visual & audio, soal popup (JSON/CSV), backup data, serta kustomisasi penuh — semua tersimpan di database lokal.
+scoretrix menjawab semua masalah itu dengan menghadirkan aplikasi desktop dual-window yang bekerja sepenuhnya secara lokal tanpa perlu internet. Window Display menampilkan skor di layar penonton dengan animasi real-time, sementara Control Panel digunakan operator untuk mengatur skor, timer, menampilkan soal, dan kustomisasi tampilan. Aplikasi ini mendukung manajemen tim, timer countdown dengan suara, feedback visual & audio, soal popup (JSON/CSV), backup data, serta kustomisasi penuh — semua tersimpan di database lokal.
 
 ---
 
@@ -121,14 +121,14 @@ Hasilnya ada di `frontend/dist/`. _Langkah ini otomatis dijalankan oleh `npm run
 npm run build:exe
 ```
 
-Script ini otomatis menjalankan `build:vite` terlebih dahulu, lalu mem-package Electron + frontend ke `release/`. Proses ini menghasilkan folder `release/Cerdas Cermat Scoreboard v4-win32-x64/` (nama versi mengikuti `package.json` § `build:exe`) dengan file `Cerdas Cermat Scoreboard v4.exe` yang bisa dijalankan langsung (portable, tanpa instalasi).
+Script ini otomatis menjalankan `build:vite` terlebih dahulu, lalu mem-package Electron + frontend ke `release/`. Proses ini menghasilkan folder `release/scoretrix-win32-x64/` dengan file `scoretrix.exe` yang bisa dijalankan langsung (portable, tanpa instalasi).
 
 ### 4. Struktur Output
 
 ```
 release/
-└── Cerdas Cermat Scoreboard v4-win32-x64/
-    ├── Cerdas Cermat Scoreboard v4.exe   # ← Main executable
+└── scoretrix-win32-x64/
+    ├── scoretrix.exe                  # ← Main executable
     ├── resources/
     │   └── app/                      # Kode aplikasi (main.js, database.js, preload.js, frontend/dist, node_modules)
     ├── locales/                       # File bahasa
@@ -140,16 +140,19 @@ release/
 
 ### Format Soal (JSON / CSV)
 
-Soal diimport lewat tab **Soal** di Control Panel. Tipe yang didukung: `pilihan_ganda`, `isian`, `benar_salah`.
+Soal diimport lewat tab **Soal** di Control Panel. Tipe yang didukung: `pilihan_ganda`, `isian`, `benar_salah`, `essay`. Tombol **Kelompokkan Tipe** mengelompokkan soal berdasarkan type dan tombol **Urutan Asli** mengembalikan urutan file.
 
-**CSV** (header: `type,question,option_a,option_b,option_c,option_d`):
+**CSV** (header: `type,question,option_a,option_b,option_c,option_d,option_e`):
 
 ```csv
-type,question,option_a,option_b,option_c,option_d
-pilihan_ganda,"Siapakah presiden pertama Republik Indonesia?","Ir. Soekarno","Mohammad Hatta","Soeharto","Joko Widodo"
+type,question,option_a,option_b,option_c,option_d,option_e
+pilihan_ganda,"Siapakah presiden pertama Republik Indonesia?","Ir. Soekarno","Mohammad Hatta","Soeharto","Joko Widodo","B.J. Habibie"
 isian,"Berapa hasil dari 8 dikali 7?",
 benar_salah,"Matahari adalah planet.",
+essay,"Jelaskan fungsi pembukaan UUD 1945.",
 ```
+
+Kolom pilihan (`option_a` sampai `option_e`) bersifat opsional. Kolom yang kosong tidak ditampilkan; pilihan yang terisi tetap ditampilkan tanpa placeholder kosong.
 
 Kolom `answer` (opsional) bisa ditambahkan sebagai referensi juri — **tidak pernah dikirim ke Display**; popup hanya menampilkan soal dan opsi.
 
@@ -158,9 +161,10 @@ Kolom `answer` (opsional) bisa ditambahkan sebagai referensi juri — **tidak pe
 ```json
 {
   "soal": [
-    { "type": "pilihan_ganda", "question": "...", "option_a": "...", "option_b": "..." },
+    { "type": "pilihan_ganda", "question": "...", "options": ["A", "B", "C", "D", "E"] },
     { "type": "isian", "question": "..." },
-    { "type": "benar_salah", "question": "..." }
+    { "type": "benar_salah", "question": "..." },
+    { "type": "essay", "question": "..." }
   ]
 }
 ```

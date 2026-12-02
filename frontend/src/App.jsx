@@ -451,7 +451,7 @@ function Display() {
                 transform: `translate(${popupBadgePosX}px, ${popupBadgePosY}px)`,
               }}
             >
-              {activeSoal.type === 'pilihan_ganda' ? 'Pilihan Ganda' : activeSoal.type === 'benar_salah' ? 'Benar / Salah' : 'Isian'}
+              {activeSoal.type === 'pilihan_ganda' ? 'Pilihan Ganda' : activeSoal.type === 'benar_salah' ? 'Benar / Salah' : activeSoal.type === 'essay' ? 'Essay' : 'Isian'}
             </span>
             <p
               className="tracking-wide leading-relaxed"
@@ -527,6 +527,8 @@ function Control() {
   const [timeInput, setTimeInput] = useState('')
   const [activeTab, setActiveTab] = useState('soal')
   const [soalList, setSoalList] = useState([])
+  const [originalSoalList, setOriginalSoalList] = useState([])
+  const [isSoalGrouped, setIsSoalGrouped] = useState(false)
   const [activeSoalId, setActiveSoalId] = useState(null)
   const [exporting, setExporting] = useState(false)
   const [fontHeaderName, setFontHeaderName] = useState('')
@@ -765,13 +767,13 @@ function Control() {
         let normalizedType = 'isian'
         if (type === 'pilihan_ganda' || type === 'pg' || type === 'multiple_choice') normalizedType = 'pilihan_ganda'
         else if (type === 'benar_salah' || type === 'true_false' || type === 'bs') normalizedType = 'benar_salah'
+        else if (type === 'essay') normalizedType = 'essay'
 
         const options = []
         if (normalizedType === 'pilihan_ganda') {
-          for (const key of ['option_a', 'option_b', 'option_c', 'option_d', 'a', 'b', 'c', 'd']) {
-            const val = r[key]
+          for (const letter of ['a', 'b', 'c', 'd', 'e']) {
+            const val = r['option_' + letter] || r[letter]
             if (val) options.push(val)
-            if (options.length === 4) break
           }
         }
 
@@ -804,7 +806,7 @@ function Control() {
           id: 'soal-' + Date.now() + '-' + i,
           type: (s.type || 'isian').toString().toLowerCase().replace(/[-\s]+/g, '_'),
           question: s.question || '',
-          options: Array.isArray(s.options) ? s.options : undefined,
+          options: Array.isArray(s.options) ? s.options.filter((option) => typeof option === 'string' && option.trim()) : undefined,
           answer: s.answer || ''
         }))
       }
@@ -815,12 +817,31 @@ function Control() {
         return
       }
       setSoalList(valid)
+      setOriginalSoalList(valid)
+      setIsSoalGrouped(false)
       setActiveSoalId(null)
       electronAPI?.hideQuestion()
       setNotification('Loaded ' + valid.length + ' soal')
     } catch (err) {
       setNotification('Gagal membaca file: ' + err.message)
     }
+  }
+
+  const toggleSoalGrouping = () => {
+    if (isSoalGrouped) {
+      setSoalList(originalSoalList)
+      setIsSoalGrouped(false)
+      return
+    }
+
+    const grouped = []
+    const types = [...new Set(originalSoalList.map((soal) => soal.type))]
+    for (const type of types) {
+      grouped.push({ groupType: type })
+      grouped.push(...originalSoalList.filter((soal) => soal.type === type))
+    }
+    setSoalList(grouped)
+    setIsSoalGrouped(true)
   }
 
   const toggleSoal = (soal) => {
@@ -991,27 +1012,41 @@ function Control() {
       <div className="bg-white border rounded-lg shadow-sm p-4 mb-4">
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-bold text-lg">SOAL</h2>
-          <input
-            type="file"
-            accept=".json,.csv"
-            onChange={handleSoalFile}
-            className="border p-2 text-sm"
-          />
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleSoalGrouping}
+              disabled={originalSoalList.length === 0}
+              className="border border-blue-500 text-blue-700 px-3 py-1.5 text-xs font-semibold rounded disabled:opacity-50"
+            >
+              {isSoalGrouped ? 'Urutan Asli' : 'Kelompokkan Tipe'}
+            </button>
+            <input
+              type="file"
+              accept=".json,.csv"
+              onChange={handleSoalFile}
+              className="border p-2 text-sm"
+            />
+          </div>
         </div>
         <p className="text-xs text-gray-500 mb-3">
-          Format: JSON ({'{'} "soal": [ ... ] {'}'}) atau CSV (type, question, option_a..option_d, answer). Tipe: pilihan_ganda, isian, benar_salah.
+          Format: JSON ({'{'} "soal": [ ... ] {'}'}) atau CSV (type, question, option_a..option_e, answer). Tipe: pilihan_ganda, isian, benar_salah, essay. Opsi kosong tidak ditampilkan.
         </p>
         {soalList.length === 0 && (
           <p className="text-xs text-gray-400 italic">Belum ada soal. Upload file .json atau .csv.</p>
         )}
         <ul className="space-y-1">
-          {soalList.map((soal, i) => (
+          {soalList.map((soal, i) => soal.groupType ? (
+            <li key={`group-${soal.groupType}`} className="pt-3 pb-1 text-xs font-bold uppercase tracking-wide text-gray-500 border-b">
+              {soal.groupType === 'pilihan_ganda' ? 'Pilihan Ganda' : soal.groupType === 'benar_salah' ? 'Benar / Salah' : soal.groupType === 'essay' ? 'Essay' : 'Isian'}
+            </li>
+          ) : (
             <li key={soal.id} className="flex items-center justify-between bg-gray-50 px-3 py-2 rounded text-sm gap-2">
               <div className="min-w-0 flex-1">
                 <span className="text-xs text-gray-400 font-semibold uppercase mr-2">
-                  {soal.type === 'pilihan_ganda' ? 'PG' : soal.type === 'benar_salah' ? 'B/S' : 'Isian'}
+                  {soal.type === 'pilihan_ganda' ? 'PG' : soal.type === 'benar_salah' ? 'B/S' : soal.type === 'essay' ? 'Essay' : 'Isian'}
                 </span>
-                <span className="font-medium truncate">{i + 1}. {soal.question}</span>
+                <span className="font-medium truncate">{isSoalGrouped ? `${originalSoalList.indexOf(soal) + 1}. ` : `${i + 1}. `}{soal.question}</span>
               </div>
               <button
                 onClick={() => toggleSoal(soal)}

@@ -14,12 +14,15 @@ const {
   historyFileNamePattern
 } = require('./history-transaction')
 
+app.setName('scoretrix')
+app.setPath('userData', path.join(app.getPath('appData'), 'cerdas-cermat-scoreboard'))
+
 let displayWindow
 let controlWindow
 
 function getDataDir() {
   if (app.isPackaged) {
-    const dir = path.join(app.getPath('userData'), 'cerdas-cermat-scoreboard')
+    const dir = app.getPath('userData')
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true })
     }
@@ -49,8 +52,8 @@ function createWindow() {
     }
   })
 
-  displayWindow.setTitle('Display')
-  controlWindow.setTitle('Control Panel')
+  displayWindow.setTitle('scoretrix Display')
+  controlWindow.setTitle('scoretrix Control Panel')
 
   if (app.isPackaged) {
     const distIndex = path.join(__dirname, 'frontend', 'dist', 'index.html')

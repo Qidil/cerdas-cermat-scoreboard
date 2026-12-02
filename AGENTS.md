@@ -13,7 +13,7 @@ If the mode is unresolved, ask during/after and end the response; wait for the a
 To update antislop later: `npx antislop-ai --update`, or run `npx antislop-ai` and pick Overwrite them.
 <!-- antislop:end -->
 
-# Aturan Proyek — Cerdas Cermat Scoreboard
+# Aturan Proyek — scoretrix
 
 > **Berlaku untuk semua agent AI di repo ini. WAJIB diikuti, DILARANG dilanggar.**
 >
