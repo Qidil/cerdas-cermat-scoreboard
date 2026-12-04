@@ -873,23 +873,26 @@ function Control() {
   }
 
   return (
-      <div className="p-4">
+      <div className="control-panel min-h-screen bg-slate-100 p-4 text-slate-900">
         {isLoading && <div className="text-center py-4 text-gray-500">Memuat...</div>}
         {!isLoading && (<>
         {notification && (
-          <div className="fixed top-4 right-4 bg-blue-600 text-white px-4 py-2 rounded shadow-lg z-50 text-sm">
+          <div role="status" className="fixed top-4 right-4 max-w-[calc(100%-2rem)] break-words bg-blue-700 px-4 py-2 text-sm text-white shadow-lg z-50">
             {notification}
           </div>
         )}
 
-        <h1 className="text-2xl font-bold text-center mb-4">CONTROL PANEL</h1>
+        <h1 className="mb-4 flex items-center justify-center gap-2 text-2xl font-bold">
+          <img src="./logo-scoretrix.svg" alt="" aria-hidden="true" width="32" height="32" className="h-8 w-8" />
+          <span>CONTROL PANEL</span>
+        </h1>
 
-        <div className="flex gap-4 items-start">
+        <div className="flex flex-col gap-4 min-[760px]:flex-row min-[760px]:items-start">
           {/* KOLOM KIRI: OPERATOR (selalu tampil) */}
-          <div className="w-[440px] shrink-0 overflow-y-auto max-h-[calc(100vh-7rem)]">
+          <div className="min-[760px]:w-[min(40vw,440px)] min-[760px]:shrink-0 min-[760px]:overflow-y-auto min-[760px]:max-h-[calc(100vh-7rem)]">
 
           {/* CARD: TIM */}
-          <div className="bg-white border rounded-lg shadow-sm p-4 mb-4">
+          <div className="mb-4 border border-slate-300 bg-white p-4">
             <h2 className="font-bold text-lg mb-3">TIM</h2>
             <div className="flex gap-2 mb-3">
               <input
@@ -897,26 +900,27 @@ function Control() {
                 placeholder="Nama Tim"
                 value={teamName}
                 onChange={(e) => setTeamName(e.target.value)}
-                className="border p-2 flex-1 text-sm"
+                aria-label="Nama Tim"
+                className="min-w-0 flex-1 text-sm"
               />
-              <button onClick={handleAddTeam} className="bg-blue-500 text-white px-4 py-2 text-sm font-semibold">
+              <button onClick={handleAddTeam} className="bg-blue-700 text-white px-4 py-2 text-sm font-semibold hover:bg-blue-800">
                 Tambah
               </button>
             </div>
             <ul className="space-y-1">
               {teams.map((team) => (
-                <li key={team.id} className="flex items-center justify-between bg-gray-50 px-3 py-2 rounded text-sm">
-                  <span className="font-medium">{team.name} — <span className="font-bold">{team.score}</span></span>
+                <li key={team.id} className="flex items-center justify-between gap-2 bg-slate-100 px-3 py-2 text-sm">
+                  <span className="min-w-0 break-words font-medium">{team.name} — <span className="font-bold tabular-nums">{team.score}</span></span>
                   {confirmDelete === team.id ? (
                     <span className="flex gap-1">
                       <button onClick={() => {
                         electronAPI?.deleteTeam(team.id)
                         setConfirmDelete(null)
-                      }} className="text-red-600 font-bold text-xs px-2 py-1 border border-red-300 rounded">Yakin?</button>
-                      <button onClick={() => setConfirmDelete(null)} className="text-gray-500 text-xs px-2 py-1 border rounded">Batal</button>
+                      }} className="border border-red-700 px-2 py-1 text-xs font-bold text-red-700 hover:bg-red-50">Yakin?</button>
+                      <button onClick={() => setConfirmDelete(null)} className="border border-slate-500 px-2 py-1 text-xs text-slate-700 hover:bg-slate-200">Batal</button>
                     </span>
                   ) : (
-                    <button onClick={() => setConfirmDelete(team.id)} className="text-red-500 text-lg leading-none hover:bg-red-50 px-2 rounded" title="Hapus tim">&times;</button>
+                    <button onClick={() => setConfirmDelete(team.id)} className="px-2 py-1 text-lg leading-none text-red-700 hover:bg-red-50" aria-label={`Hapus tim ${team.name}`}>&times;</button>
                   )}
                 </li>
               ))}
@@ -924,19 +928,19 @@ function Control() {
           </div>
 
           {/* CARD: SKOR */}
-          <div className="bg-white border rounded-lg shadow-sm p-4 mb-4">
+          <div className="mb-4 border border-slate-300 bg-white p-4">
             <h2 className="font-bold text-lg mb-3">SKOR</h2>
             <div className="flex gap-2 mb-3">
               <button
                 onClick={() => electronAPI?.sendFeedback('correct')}
-                className="flex items-center gap-1 bg-green-500 text-white px-4 py-2 rounded text-sm font-semibold"
+                className="flex items-center gap-1 bg-green-700 text-white px-4 py-2 text-sm font-semibold hover:bg-green-800"
               >
                 <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="white" strokeWidth="4" strokeLinecap="round"><path d="M5 13l4 4L19 7"/></svg>
                 BENAR
               </button>
               <button
                 onClick={() => electronAPI?.sendFeedback('wrong')}
-                className="flex items-center gap-1 bg-red-500 text-white px-4 py-2 rounded text-sm font-semibold"
+                className="flex items-center gap-1 bg-red-700 text-white px-4 py-2 text-sm font-semibold hover:bg-red-800"
               >
                 <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="white" strokeWidth="4" strokeLinecap="round"><path d="M6 6l12 12"/><path d="M18 6l-12 12"/></svg>
                 SALAH
@@ -944,8 +948,9 @@ function Control() {
             </div>
             <div className="flex flex-wrap gap-2 items-center">
               <select
+                aria-label="Pilih Tim"
                 onChange={(e) => setSelectedTeam(parseInt(e.target.value))}
-                className="border p-2 text-sm flex-1 min-w-[120px]"
+                className="flex-1 min-w-[120px] text-sm"
               >
                 <option value="">Pilih Tim</option>
                 {teams.map((team) => (
@@ -957,38 +962,40 @@ function Control() {
               <input
                 type="number"
                 placeholder="Skor"
+                aria-label="Skor"
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 className="border p-2 text-sm w-20"
               />
-              <button onClick={handleAddScore} className="bg-green-600 text-white px-3 py-2 text-sm font-semibold rounded">+ Tambah</button>
-              <button onClick={handleMinusScore} className="bg-red-600 text-white px-3 py-2 text-sm font-semibold rounded">- Kurang</button>
+              <button onClick={handleAddScore} className="bg-green-700 text-white px-3 py-2 text-sm font-semibold hover:bg-green-800">+ Tambah</button>
+              <button onClick={handleMinusScore} className="bg-red-700 text-white px-3 py-2 text-sm font-semibold hover:bg-red-800">- Kurang</button>
             </div>
           </div>
 
           {/* CARD: TIMER */}
-          <div className="bg-white border rounded-lg shadow-sm p-4 mb-4">
+          <div className="border border-slate-300 bg-white p-4">
             <h2 className="font-bold text-lg mb-3">TIMER</h2>
             <div className="flex gap-2 mb-3">
               <input
                 type="number"
                 placeholder="Detik"
+                aria-label="Durasi timer (detik)"
                 value={timeInput}
                 onChange={(e) => setTimeInput(e.target.value)}
                 className="border p-2 text-sm w-24"
               />
             </div>
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => electronAPI?.startTimer(Number(timeInput))} className="bg-blue-500 text-white px-3 py-1.5 text-sm font-semibold rounded">Start</button>
-              <button onClick={() => electronAPI?.pauseTimer()} className="bg-yellow-500 text-white px-3 py-1.5 text-sm font-semibold rounded">Pause</button>
-              <button onClick={() => electronAPI?.resumeTimer()} className="bg-green-500 text-white px-3 py-1.5 text-sm font-semibold rounded">Resume</button>
-              <button onClick={() => electronAPI?.resetTimer()} className="bg-gray-500 text-white px-3 py-1.5 text-sm font-semibold rounded">Reset</button>
+              <button onClick={() => electronAPI?.startTimer(Number(timeInput))} className="bg-blue-700 text-white px-3 py-2 text-sm font-semibold hover:bg-blue-800">Start</button>
+              <button onClick={() => electronAPI?.pauseTimer()} className="bg-yellow-300 text-slate-900 px-3 py-2 text-sm font-semibold hover:bg-yellow-400">Pause</button>
+              <button onClick={() => electronAPI?.resumeTimer()} className="bg-green-700 text-white px-3 py-2 text-sm font-semibold hover:bg-green-800">Resume</button>
+              <button onClick={() => electronAPI?.resetTimer()} className="bg-slate-200 text-slate-900 px-3 py-2 text-sm font-semibold hover:bg-slate-300">Reset</button>
             </div>
           </div>
       </div>
       {/* KOLOM KANAN: tab Soal / Tampilan / Histori */}
-      <div className="flex-1 min-w-0 overflow-y-auto max-h-[calc(100vh-7rem)]">
-        <div className="flex gap-1 bg-gray-100 rounded-lg p-1 mb-4">
+       <div className="min-w-0 flex-1 min-[760px]:overflow-y-auto min-[760px]:max-h-[calc(100vh-7rem)]">
+        <div className="mb-4 flex gap-1 border border-slate-300 bg-slate-200 p-1">
           {[
             { id: 'soal', label: 'Soal' },
             { id: 'tampilan', label: 'Tampilan' },
@@ -997,10 +1004,11 @@ function Control() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 px-4 py-2 text-sm font-semibold rounded-md transition-colors ${
+              aria-pressed={activeTab === tab.id}
+              className={`flex-1 px-2 py-2 text-sm font-semibold ${
                 activeTab === tab.id
-                  ? 'bg-blue-600 text-white shadow'
-                  : 'text-gray-600 hover:bg-white'
+                  ? 'bg-blue-700 text-white'
+                  : 'text-slate-700 hover:bg-white'
               }`}
             >
               {tab.label}
@@ -1009,23 +1017,24 @@ function Control() {
         </div>
 
       {activeTab === 'soal' && (
-      <div className="bg-white border rounded-lg shadow-sm p-4 mb-4">
-        <div className="flex items-center justify-between mb-3">
+      <div className="mb-4 border border-slate-300 bg-white p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-bold text-lg">SOAL</h2>
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={toggleSoalGrouping}
               disabled={originalSoalList.length === 0}
-              className="border border-blue-500 text-blue-700 px-3 py-1.5 text-xs font-semibold rounded disabled:opacity-50"
+              className="border border-blue-700 text-blue-700 px-3 py-2 text-xs font-semibold enabled:hover:bg-blue-50 disabled:opacity-50"
             >
               {isSoalGrouped ? 'Urutan Asli' : 'Kelompokkan Tipe'}
             </button>
             <input
               type="file"
+              aria-label="Impor soal"
               accept=".json,.csv"
               onChange={handleSoalFile}
-              className="border p-2 text-sm"
+              className="w-56 text-sm"
             />
           </div>
         </div>
@@ -1033,7 +1042,7 @@ function Control() {
           Format: JSON ({'{'} "soal": [ ... ] {'}'}) atau CSV (type, question, option_a..option_e, answer). Tipe: pilihan_ganda, isian, benar_salah, essay. Opsi kosong tidak ditampilkan.
         </p>
         {soalList.length === 0 && (
-          <p className="text-xs text-gray-400 italic">Belum ada soal. Upload file .json atau .csv.</p>
+          <p className="text-xs text-slate-600">Belum ada soal. Upload file .json atau .csv.</p>
         )}
         <ul className="space-y-1">
           {soalList.map((soal, i) => soal.groupType ? (
@@ -1041,19 +1050,19 @@ function Control() {
               {soal.groupType === 'pilihan_ganda' ? 'Pilihan Ganda' : soal.groupType === 'benar_salah' ? 'Benar / Salah' : soal.groupType === 'essay' ? 'Essay' : 'Isian'}
             </li>
           ) : (
-            <li key={soal.id} className="flex items-center justify-between bg-gray-50 px-3 py-2 rounded text-sm gap-2">
+            <li key={soal.id} className="flex items-center justify-between gap-2 bg-slate-100 px-3 py-2 text-sm">
               <div className="min-w-0 flex-1">
-                <span className="text-xs text-gray-400 font-semibold uppercase mr-2">
+                <span className="mr-2 text-xs font-semibold uppercase text-slate-600">
                   {soal.type === 'pilihan_ganda' ? 'PG' : soal.type === 'benar_salah' ? 'B/S' : soal.type === 'essay' ? 'Essay' : 'Isian'}
                 </span>
-                <span className="font-medium truncate">{isSoalGrouped ? `${originalSoalList.indexOf(soal) + 1}. ` : `${i + 1}. `}{soal.question}</span>
+                <span className="break-words font-medium">{isSoalGrouped ? `${originalSoalList.indexOf(soal) + 1}. ` : `${i + 1}. `}{soal.question}</span>
               </div>
               <button
                 onClick={() => toggleSoal(soal)}
-                className={`px-3 py-1 text-xs font-semibold rounded shrink-0 ${
+                className={`px-3 py-2 text-xs font-semibold shrink-0 ${
                   activeSoalId === soal.id
-                    ? 'bg-red-500 text-white'
-                    : 'bg-blue-500 text-white'
+                    ? 'bg-red-700 text-white hover:bg-red-800'
+                    : 'bg-blue-700 text-white hover:bg-blue-800'
                 }`}
               >
                 {activeSoalId === soal.id ? 'Tutup' : 'Tampilkan'}
@@ -1066,23 +1075,23 @@ function Control() {
 
       {activeTab === 'histori' && (<>
       {/* CARD: DATA */}
-      <div className="bg-white border rounded-lg shadow-sm p-4 mb-4">
+      <div className="mb-4 border border-slate-300 bg-white p-4">
         <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
           <h2 className="font-bold text-lg">DATA</h2>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               onClick={handleExportPng}
               disabled={exporting}
-              className="bg-green-600 text-white px-4 py-1.5 text-sm font-semibold rounded disabled:opacity-50"
+              className="bg-blue-700 text-white px-4 py-2 text-sm font-semibold enabled:hover:bg-blue-800 disabled:opacity-50"
             >
               {exporting ? 'Mengekspor...' : 'Export PNG'}
             </button>
-            <button onClick={() => electronAPI?.saveMatch()} className="bg-blue-500 text-white px-4 py-1.5 text-sm font-semibold rounded">Simpan</button>
+            <button onClick={() => electronAPI?.saveMatch()} className="bg-blue-700 text-white px-4 py-2 text-sm font-semibold hover:bg-blue-800">Simpan</button>
             <button
               type="button"
               onClick={() => handleExportHistoryCsv()}
               disabled={exportingHistory}
-              className="bg-blue-700 text-white px-4 py-1.5 text-sm font-semibold rounded hover:bg-blue-800 active:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50"
+              className="bg-blue-700 text-white px-4 py-2 text-sm font-semibold enabled:hover:bg-blue-800 enabled:active:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {exportingHistory ? 'Mengekspor...' : 'Export History CSV'}
             </button>
@@ -1092,17 +1101,17 @@ function Control() {
         <h3 className="text-sm font-semibold text-gray-600 mb-1">Load Match</h3>
         <ul className="space-y-1 mb-3">
           {files.map((file) => (
-            <li key={file} className="flex items-center justify-between bg-gray-50 px-3 py-1.5 rounded text-sm">
+            <li key={file} className="flex items-center justify-between gap-2 bg-slate-100 px-3 py-2 text-sm">
               <span className="text-xs truncate">{file}</span>
-              <button onClick={() => electronAPI?.loadMatch(file)} className="text-blue-600 text-xs font-semibold hover:underline">Load</button>
+              <button onClick={() => electronAPI?.loadMatch(file)} className="px-1 py-1 text-blue-700 text-xs font-semibold hover:underline">Load</button>
             </li>
           ))}
-          {files.length === 0 && <li className="text-xs text-gray-400 italic">Belum ada backup</li>}
+          {files.length === 0 && <li className="text-xs text-slate-600">Belum ada backup</li>}
         </ul>
 
         <button
           onClick={() => electronAPI?.openDataDir()}
-          className="bg-purple-600 text-white px-4 py-1.5 text-sm font-semibold rounded mb-3"
+          className="mb-3 border border-slate-500 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
         >
           Buka Lokasi Data
         </button>
@@ -1117,14 +1126,14 @@ function Control() {
                   electronAPI?.resetHistory()
                 }}
                 disabled={resettingHistory || history.length === 0}
-                className="bg-red-600 text-white px-3 py-1.5 text-xs font-semibold rounded disabled:cursor-not-allowed disabled:opacity-50"
+                className="bg-red-700 text-white px-3 py-2 text-xs font-semibold enabled:hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {resettingHistory ? 'Mengarsipkan...' : 'Yakin reset?'}
               </button>
               <button
                 onClick={() => setConfirmHistoryReset(false)}
                 disabled={resettingHistory}
-                className="bg-gray-200 text-gray-700 px-3 py-1.5 text-xs font-semibold rounded disabled:cursor-not-allowed disabled:opacity-50"
+                className="bg-slate-200 text-slate-700 px-3 py-2 text-xs font-semibold enabled:hover:bg-slate-300 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Batal
               </button>
@@ -1133,7 +1142,7 @@ function Control() {
             <button
               onClick={() => setConfirmHistoryReset(true)}
               disabled={history.length === 0}
-              className="bg-red-600 text-white px-3 py-1.5 text-xs font-semibold rounded disabled:cursor-not-allowed disabled:opacity-50"
+              className="bg-red-700 text-white px-3 py-2 text-xs font-semibold enabled:hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Reset History
             </button>
@@ -1156,7 +1165,7 @@ function Control() {
         <h3 className="text-sm font-semibold text-gray-600 mt-4 mb-1">Arsip History</h3>
         <ul className="space-y-1 max-h-40 overflow-y-auto" aria-label="Arsip history tersimpan">
           {historyArchives.map((archive) => (
-            <li key={archive.file} className="flex items-center justify-between gap-2 bg-gray-50 px-3 py-2 rounded text-sm">
+            <li key={archive.file} className="flex flex-wrap items-center justify-between gap-2 bg-slate-100 px-3 py-2 text-sm">
               <div className="min-w-0">
                 <div className="truncate font-medium">{archive.file}</div>
                 <div className="text-xs text-gray-600">
@@ -1164,12 +1173,12 @@ function Control() {
                   {archive.size != null && ` · ${archive.size} byte`}
                 </div>
               </div>
-              <div className="flex shrink-0 gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => handleExportHistoryCsv(archive.file)}
                   disabled={exportingHistory || archive.count == null || deletingArchive !== null}
-                  className="text-blue-700 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+                   className="px-1 py-1 text-blue-700 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Export CSV
                 </button>
@@ -1180,7 +1189,7 @@ function Control() {
                       onClick={() => handleDeleteHistoryArchive(archive.file)}
                       disabled={deletingArchive === archive.file}
                       aria-label={`Hapus permanen ${archive.file}`}
-                      className="text-red-700 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-800 disabled:cursor-not-allowed disabled:opacity-50"
+                       className="px-1 py-1 text-red-700 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-800 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {deletingArchive === archive.file ? 'Menghapus...' : 'Ya, hapus permanen'}
                     </button>
@@ -1188,7 +1197,7 @@ function Control() {
                       type="button"
                       onClick={() => setConfirmArchiveDelete(null)}
                       disabled={deletingArchive === archive.file}
-                      className="text-gray-700 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
+                       className="px-1 py-1 text-gray-700 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Batal
                     </button>
@@ -1199,7 +1208,7 @@ function Control() {
                     onClick={() => setConfirmArchiveDelete(archive.file)}
                     disabled={deletingArchive !== null}
                     aria-label={`Pilih hapus permanen ${archive.file}`}
-                    className="text-red-700 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-800 disabled:cursor-not-allowed disabled:opacity-50"
+                     className="px-1 py-1 text-red-700 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-800 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Hapus
                   </button>
@@ -1221,15 +1230,16 @@ function Control() {
 
       {activeTab === 'tampilan' && (
       /* CARD: TAMPILAN */
-      <div className="bg-white border rounded-lg shadow-sm p-4 mb-4">
+      <div className="mb-4 border border-slate-300 bg-white p-4">
         <h2 className="font-bold text-lg mb-3">TAMPILAN</h2>
 
-          <div className="space-y-5">
+          <div className="space-y-4 divide-y divide-slate-200 [&>div+div]:pt-4">
 
             {/* TEKS HEADER */}
             <div>
-              <label className="block font-semibold text-sm">Teks Header</label>
+              <label htmlFor="control-header-text" className="mb-1 block font-semibold text-sm">Teks Header</label>
               <input
+                id="control-header-text"
                 type="text"
                 value={headerText}
                 onChange={(e) => {
@@ -1242,8 +1252,9 @@ function Control() {
             </div>
 
             <div>
-              <label className="block font-semibold text-sm">Warna Background</label>
+              <label htmlFor="control-background-color" className="mb-1 block font-semibold text-sm">Warna Background</label>
               <input
+                id="control-background-color"
                 type="color"
                 value={bgColor}
                 onChange={(e) => {
@@ -1255,9 +1266,10 @@ function Control() {
             </div>
 
             <div>
-              <label className="block font-semibold text-sm">Gambar Background</label>
+              <label htmlFor="control-background-image" className="mb-1 block font-semibold text-sm">Gambar Background</label>
               <div className="flex gap-2">
                 <input
+                  id="control-background-image"
                   type="file"
                   accept="image/*"
                   onChange={async (e) => {
@@ -1274,7 +1286,7 @@ function Control() {
                   <button onClick={() => {
                     setBgImage('')
                     electronAPI?.deleteSetting('bg_image')
-                  }} className="bg-red-500 text-white px-2 py-1 text-sm rounded">Hapus</button>
+                  }} className="bg-red-700 text-white px-3 py-2 text-sm hover:bg-red-800">Hapus</button>
                 )}
               </div>
               {bgImage && <img src={bgImage} className="h-12 mt-1 object-contain" alt="preview" />}
@@ -1286,19 +1298,19 @@ function Control() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs text-gray-500">Header</label>
-                  <input type="color" value={textColorHeader} onChange={(e) => { setTextColorHeader(e.target.value); electronAPI?.setSetting('text_color_header', e.target.value) }} className="border p-1 w-full h-8" />
+                  <input type="color" aria-label="Warna teks header" value={textColorHeader} onChange={(e) => { setTextColorHeader(e.target.value); electronAPI?.setSetting('text_color_header', e.target.value) }} className="w-full" />
                 </div>
                 <div>
                   <label className="text-xs text-gray-500">Nama Tim</label>
-                  <input type="color" value={textColorTeam} onChange={(e) => { setTextColorTeam(e.target.value); electronAPI?.setSetting('text_color_team', e.target.value) }} className="border p-1 w-full h-8" />
+                  <input type="color" aria-label="Warna teks nama tim" value={textColorTeam} onChange={(e) => { setTextColorTeam(e.target.value); electronAPI?.setSetting('text_color_team', e.target.value) }} className="w-full" />
                 </div>
                 <div>
                   <label className="text-xs text-gray-500">Skor</label>
-                  <input type="color" value={textColorScore} onChange={(e) => { setTextColorScore(e.target.value); electronAPI?.setSetting('text_color_score', e.target.value) }} className="border p-1 w-full h-8" />
+                  <input type="color" aria-label="Warna teks skor" value={textColorScore} onChange={(e) => { setTextColorScore(e.target.value); electronAPI?.setSetting('text_color_score', e.target.value) }} className="w-full" />
                 </div>
                 <div>
                   <label className="text-xs text-gray-500">Timer</label>
-                  <input type="color" value={textColorTimer} onChange={(e) => { setTextColorTimer(e.target.value); electronAPI?.setSetting('text_color_timer', e.target.value) }} className="border p-1 w-full h-8" />
+                  <input type="color" aria-label="Warna teks timer" value={textColorTimer} onChange={(e) => { setTextColorTimer(e.target.value); electronAPI?.setSetting('text_color_timer', e.target.value) }} className="w-full" />
                 </div>
               </div>
             </div>
@@ -1309,25 +1321,25 @@ function Control() {
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <span className="w-24 text-xs">Header</span>
-                  <input type="number" min="1" value={fontSizeHeader}
+                  <input type="number" aria-label="Ukuran teks header (px)" min="1" value={fontSizeHeader}
                     onChange={(e) => { const v = parseInt(e.target.value) || 1; setFontSizeHeader(v); handleSetSetting('font_size_header', v) }}
                     className="border p-1 text-xs w-20" />
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-24 text-xs">Nama Tim</span>
-                  <input type="number" min="1" value={fontSizeTeam}
+                  <input type="number" aria-label="Ukuran teks nama tim (px)" min="1" value={fontSizeTeam}
                     onChange={(e) => { const v = parseInt(e.target.value) || 1; setFontSizeTeam(v); handleSetSetting('font_size_team', v) }}
                     className="border p-1 text-xs w-20" />
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-24 text-xs">Skor</span>
-                  <input type="number" min="1" value={fontSizeScore}
+                  <input type="number" aria-label="Ukuran teks skor (px)" min="1" value={fontSizeScore}
                     onChange={(e) => { const v = parseInt(e.target.value) || 1; setFontSizeScore(v); handleSetSetting('font_size_score', v) }}
                     className="border p-1 text-xs w-20" />
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-24 text-xs">Timer</span>
-                  <input type="number" min="1" value={fontSizeTimer}
+                  <input type="number" aria-label="Ukuran teks timer (px)" min="1" value={fontSizeTimer}
                     onChange={(e) => { const v = parseInt(e.target.value) || 1; setFontSizeTimer(v); handleSetSetting('font_size_timer', v) }}
                     className="border p-1 text-xs w-20" />
                 </div>
@@ -1340,7 +1352,7 @@ function Control() {
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <span className="w-24 text-xs">Header</span>
-                  <select value={fontWeightHeader}
+                  <select aria-label="Ketebalan teks header" value={fontWeightHeader}
                     onChange={(e) => { const v = e.target.value; setFontWeightHeader(v); handleSetSetting('font_weight_header', v) }}
                     className="border p-1 text-xs w-20">
                     <option value="bold">Bold</option>
@@ -1349,7 +1361,7 @@ function Control() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-24 text-xs">Nama Tim</span>
-                  <select value={fontWeightTeam}
+                  <select aria-label="Ketebalan teks nama tim" value={fontWeightTeam}
                     onChange={(e) => { const v = e.target.value; setFontWeightTeam(v); handleSetSetting('font_weight_team', v) }}
                     className="border p-1 text-xs w-20">
                     <option value="bold">Bold</option>
@@ -1358,7 +1370,7 @@ function Control() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-24 text-xs">Skor</span>
-                  <select value={fontWeightScore}
+                  <select aria-label="Ketebalan teks skor" value={fontWeightScore}
                     onChange={(e) => { const v = e.target.value; setFontWeightScore(v); handleSetSetting('font_weight_score', v) }}
                     className="border p-1 text-xs w-20">
                     <option value="bold">Bold</option>
@@ -1367,7 +1379,7 @@ function Control() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-24 text-xs">Timer</span>
-                  <select value={fontWeightTimer}
+                  <select aria-label="Ketebalan teks timer" value={fontWeightTimer}
                     onChange={(e) => { const v = e.target.value; setFontWeightTimer(v); handleSetSetting('font_weight_timer', v) }}
                     className="border p-1 text-xs w-20">
                     <option value="bold">Bold</option>
@@ -1383,47 +1395,47 @@ function Control() {
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <span className="w-24 text-xs">Header X</span>
-                  <input type="number" value={posHeaderX}
+                  <input type="number" aria-label="Posisi header X (px)" value={posHeaderX}
                     onChange={(e) => { const v = parseInt(e.target.value) || 0; setPosHeaderX(v); handleSetSetting('pos_header_x', v) }}
                     className="border p-1 text-xs w-16" />
                   <span className="text-xs">Y</span>
-                  <input type="number" value={posHeaderY}
+                  <input type="number" aria-label="Posisi header Y (px)" value={posHeaderY}
                     onChange={(e) => { const v = parseInt(e.target.value) || 0; setPosHeaderY(v); handleSetSetting('pos_header_y', v) }}
                     className="border p-1 text-xs w-16" />
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-24 text-xs">Nama Tim X</span>
-                  <input type="number" value={posTeamX}
+                  <input type="number" aria-label="Posisi nama tim X (px)" value={posTeamX}
                     onChange={(e) => { const v = parseInt(e.target.value) || 0; setPosTeamX(v); handleSetSetting('pos_team_x', v) }}
                     className="border p-1 text-xs w-16" />
                   <span className="text-xs">Y</span>
-                  <input type="number" value={posTeamY}
+                  <input type="number" aria-label="Posisi nama tim Y (px)" value={posTeamY}
                     onChange={(e) => { const v = parseInt(e.target.value) || 0; setPosTeamY(v); handleSetSetting('pos_team_y', v) }}
                     className="border p-1 text-xs w-16" />
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-24 text-xs">Skor X</span>
-                  <input type="number" value={posScoreX}
+                  <input type="number" aria-label="Posisi skor X (px)" value={posScoreX}
                     onChange={(e) => { const v = parseInt(e.target.value) || 0; setPosScoreX(v); handleSetSetting('pos_score_x', v) }}
                     className="border p-1 text-xs w-16" />
                   <span className="text-xs">Y</span>
-                  <input type="number" value={posScoreY}
+                  <input type="number" aria-label="Posisi skor Y (px)" value={posScoreY}
                     onChange={(e) => { const v = parseInt(e.target.value) || 0; setPosScoreY(v); handleSetSetting('pos_score_y', v) }}
                     className="border p-1 text-xs w-16" />
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-24 text-xs">Timer X</span>
-                  <input type="number" value={posTimerX}
+                  <input type="number" aria-label="Posisi timer X (px)" value={posTimerX}
                     onChange={(e) => { const v = parseInt(e.target.value) || 0; setPosTimerX(v); handleSetSetting('pos_timer_x', v) }}
                     className="border p-1 text-xs w-16" />
                   <span className="text-xs">Y</span>
-                  <input type="number" value={posTimerY}
+                  <input type="number" aria-label="Posisi timer Y (px)" value={posTimerY}
                     onChange={(e) => { const v = parseInt(e.target.value) || 0; setPosTimerY(v); handleSetSetting('pos_timer_y', v) }}
                     className="border p-1 text-xs w-16" />
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-24 text-xs">Gap Tim</span>
-                  <input type="number" min="1" value={teamGap}
+                  <input type="number" aria-label="Jarak antar tim (px)" min="1" value={teamGap}
                     onChange={(e) => { const v = parseInt(e.target.value) || 1; setTeamGap(v); handleSetSetting('team_gap', v) }}
                     className="border p-1 text-xs w-20" />
                 </div>
@@ -1436,7 +1448,7 @@ function Control() {
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <span className="w-20 text-xs">Header</span>
-                  <input type="file" accept=".ttf" onChange={async (e) => {
+                  <input type="file" aria-label="Font kustom header" accept=".ttf" onChange={async (e) => {
                     const file = e.target.files[0]
                     if (file) {
                       const dataUrl = await readFileAsDataURL(file)
@@ -1450,13 +1462,13 @@ function Control() {
                       setFontHeader('')
                       setFontHeaderName('')
                       electronAPI?.deleteSetting('font_header')
-                    }} className="text-red-500 text-xs">Hapus</button>
+                    }} className="px-2 py-2 text-xs font-semibold text-red-700 hover:bg-red-50">Hapus</button>
                   )}
                   {fontHeaderName && <span className="text-xs text-gray-500 truncate max-w-[80px]">{fontHeaderName}</span>}
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-20 text-xs">Nama Tim</span>
-                  <input type="file" accept=".ttf" onChange={async (e) => {
+                  <input type="file" aria-label="Font kustom nama tim" accept=".ttf" onChange={async (e) => {
                     const file = e.target.files[0]
                     if (file) {
                       const dataUrl = await readFileAsDataURL(file)
@@ -1470,13 +1482,13 @@ function Control() {
                       setFontTeam('')
                       setFontTeamName('')
                       electronAPI?.deleteSetting('font_team')
-                    }} className="text-red-500 text-xs">Hapus</button>
+                    }} className="px-2 py-2 text-xs font-semibold text-red-700 hover:bg-red-50">Hapus</button>
                   )}
                   {fontTeamName && <span className="text-xs text-gray-500 truncate max-w-[80px]">{fontTeamName}</span>}
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-20 text-xs">Skor</span>
-                  <input type="file" accept=".ttf" onChange={async (e) => {
+                  <input type="file" aria-label="Font kustom skor" accept=".ttf" onChange={async (e) => {
                     const file = e.target.files[0]
                     if (file) {
                       const dataUrl = await readFileAsDataURL(file)
@@ -1490,13 +1502,13 @@ function Control() {
                       setFontScore('')
                       setFontScoreName('')
                       electronAPI?.deleteSetting('font_score')
-                    }} className="text-red-500 text-xs">Hapus</button>
+                    }} className="px-2 py-2 text-xs font-semibold text-red-700 hover:bg-red-50">Hapus</button>
                   )}
                   {fontScoreName && <span className="text-xs text-gray-500 truncate max-w-[80px]">{fontScoreName}</span>}
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-20 text-xs">Timer</span>
-                  <input type="file" accept=".ttf" onChange={async (e) => {
+                  <input type="file" aria-label="Font kustom timer" accept=".ttf" onChange={async (e) => {
                     const file = e.target.files[0]
                     if (file) {
                       const dataUrl = await readFileAsDataURL(file)
@@ -1510,7 +1522,7 @@ function Control() {
                       setFontTimer('')
                       setFontTimerName('')
                       electronAPI?.deleteSetting('font_timer')
-                    }} className="text-red-500 text-xs">Hapus</button>
+                    }} className="px-2 py-2 text-xs font-semibold text-red-700 hover:bg-red-50">Hapus</button>
                   )}
                   {fontTimerName && <span className="text-xs text-gray-500 truncate max-w-[80px]">{fontTimerName}</span>}
                 </div>
@@ -1518,28 +1530,28 @@ function Control() {
             </div>
 
             {/* POPUP SOAL */}
-            <div className="border-t pt-5">
+            <div>
               <label className="block font-semibold text-sm mb-2">Pengaturan Popup Soal</label>
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <span className="w-28 text-xs">Lebar (px)</span>
-                  <input type="number" min="1" value={popupWidth}
+                  <input type="number" aria-label="Lebar popup (px)" min="1" value={popupWidth}
                     onChange={(e) => { const v = parseInt(e.target.value) || 1; setPopupWidth(v); handleSetSetting('popup_width', v) }}
                     className="border p-1 text-xs w-20" />
                   <span className="w-28 text-xs ml-2">Tinggi (px)</span>
-                  <input type="number" min="1" value={popupHeight}
+                  <input type="number" aria-label="Tinggi popup (px)" min="1" value={popupHeight}
                     onChange={(e) => { const v = parseInt(e.target.value) || 1; setPopupHeight(v); handleSetSetting('popup_height', v) }}
                     className="border p-1 text-xs w-20" />
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-28 text-xs">Ukuran Font</span>
-                  <input type="number" min="1" value={popupFontSize}
+                  <input type="number" aria-label="Ukuran font popup (px)" min="1" value={popupFontSize}
                     onChange={(e) => { const v = parseInt(e.target.value) || 1; setPopupFontSize(v); handleSetSetting('popup_font_size', v) }}
                     className="border p-1 text-xs w-20" />
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-28 text-xs">Font Kustom</span>
-                  <input type="file" accept=".ttf" onChange={async (e) => {
+                  <input type="file" aria-label="Font kustom popup" accept=".ttf" onChange={async (e) => {
                     const file = e.target.files[0]
                     if (file) {
                       const dataUrl = await readFileAsDataURL(file)
@@ -1551,29 +1563,29 @@ function Control() {
                     <button onClick={() => {
                       setPopupFont('')
                       electronAPI?.deleteSetting('popup_font')
-                    }} className="text-red-500 text-xs">Hapus</button>
+                    }} className="px-2 py-2 text-xs font-semibold text-red-700 hover:bg-red-50">Hapus</button>
                   )}
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-28 text-xs">Warna Teks</span>
-                  <input type="color" value={popupTextColor}
+                  <input type="color" aria-label="Warna teks popup" value={popupTextColor}
                     onChange={(e) => { setPopupTextColor(e.target.value); handleSetSetting('popup_text_color', e.target.value) }}
                     className="border p-1 w-12 h-8" />
                   <span className="w-28 text-xs ml-2">Warna Opsi</span>
-                  <input type="color" value={popupOptionColor}
+                  <input type="color" aria-label="Warna teks opsi" value={popupOptionColor}
                     onChange={(e) => { setPopupOptionColor(e.target.value); handleSetSetting('popup_option_color', e.target.value) }}
                     className="border p-1 w-12 h-8" />
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-28 text-xs">Bg Badge</span>
-                  <input type="color" value={popupBadgeBgColor}
+                  <input type="color" aria-label="Warna latar badge" value={popupBadgeBgColor}
                     onChange={(e) => { setPopupBadgeBgColor(e.target.value); handleSetSetting('popup_badge_bg_color', e.target.value) }}
                     className="border p-1 w-12 h-8" />
                   <input type="number" min="0" max="100" value={popupBadgeOpacity}
                     onChange={(e) => { const v = Math.min(100, Math.max(0, parseInt(e.target.value) || 0)); setPopupBadgeOpacity(v); handleSetSetting('popup_badge_opacity', v) }}
                     className="border p-1 text-xs w-16" title="Opacity badge (%)" />
                   <span className="w-28 text-xs ml-2">Bg Opsi</span>
-                  <input type="color" value={popupOptionBgColor}
+                  <input type="color" aria-label="Warna latar opsi" value={popupOptionBgColor}
                     onChange={(e) => { setPopupOptionBgColor(e.target.value); handleSetSetting('popup_option_bg_color', e.target.value) }}
                     className="border p-1 w-12 h-8" />
                   <input type="number" min="0" max="100" value={popupOptionBgOpacity}
@@ -1582,126 +1594,146 @@ function Control() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-28 text-xs">Border</span>
-                  <input type="color" value={popupBorderColor}
+                  <input type="color" aria-label="Warna border popup" value={popupBorderColor}
                     onChange={(e) => { setPopupBorderColor(e.target.value); handleSetSetting('popup_border_color', e.target.value) }}
                     className="border p-1 w-12 h-8" />
                   <input type="number" min="0" value={popupBorderWidth}
                     onChange={(e) => { const v = Math.max(0, parseInt(e.target.value) || 0); setPopupBorderWidth(v); handleSetSetting('popup_border_width', v) }}
                     className="border p-1 text-xs w-16" title="Ketebalan border (px)" />
-                  <span className="w-28 text-xs ml-2">Shadow</span>
-                  <input type="checkbox" checked={popupShadow}
+                  <label htmlFor="control-popup-shadow" className="w-28 text-xs ml-2">Shadow</label>
+                  <input id="control-popup-shadow" type="checkbox" checked={popupShadow}
                     onChange={(e) => { setPopupShadow(e.target.checked); handleSetSetting('popup_shadow', e.target.checked) }}
                     className="w-4 h-4" />
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-28 text-xs">Font Badge</span>
-                  <input type="file" accept=".ttf" onChange={async (e) => {
-                    const file = e.target.files[0]
-                    if (file) {
-                      const dataUrl = await readFileAsDataURL(file)
-                      setPopupFontBadge(dataUrl)
-                      electronAPI?.setSetting('popup_font_badge', dataUrl)
-                    }
-                  }} className="border p-1 text-xs flex-1" />
-                  {popupFontBadge && (
-                    <button onClick={() => {
-                      setPopupFontBadge('')
-                      electronAPI?.deleteSetting('popup_font_badge')
-                    }} className="text-red-500 text-xs">Hapus</button>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-28 text-xs">Font Soal</span>
-                  <input type="file" accept=".ttf" onChange={async (e) => {
-                    const file = e.target.files[0]
-                    if (file) {
-                      const dataUrl = await readFileAsDataURL(file)
-                      setPopupFontQuestion(dataUrl)
-                      electronAPI?.setSetting('popup_font_question', dataUrl)
-                    }
-                  }} className="border p-1 text-xs flex-1" />
-                  {popupFontQuestion && (
-                    <button onClick={() => {
-                      setPopupFontQuestion('')
-                      electronAPI?.deleteSetting('popup_font_question')
-                    }} className="text-red-500 text-xs">Hapus</button>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-28 text-xs">Font Opsi</span>
-                  <input type="file" accept=".ttf" onChange={async (e) => {
-                    const file = e.target.files[0]
-                    if (file) {
-                      const dataUrl = await readFileAsDataURL(file)
-                      setPopupFontOption(dataUrl)
-                      electronAPI?.setSetting('popup_font_option', dataUrl)
-                    }
-                  }} className="border p-1 text-xs flex-1" />
-                  {popupFontOption && (
-                    <button onClick={() => {
-                      setPopupFontOption('')
-                      electronAPI?.deleteSetting('popup_font_option')
-                    }} className="text-red-500 text-xs">Hapus</button>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-28 text-xs">Font Badge</span>
-                  <input type="number" min="1" value={popupBadgeFontSize}
-                    onChange={(e) => { const v = parseInt(e.target.value) || 1; setPopupBadgeFontSize(v); handleSetSetting('popup_badge_font_size', v) }}
-                    className="border p-1 text-xs w-20" />
-                  <span className="w-28 text-xs ml-2">Pad X</span>
-                  <input type="number" min="0" value={popupBadgeBgPaddingX}
-                    onChange={(e) => { const v = Math.max(0, parseInt(e.target.value) || 0); setPopupBadgeBgPaddingX(v); handleSetSetting('popup_badge_bg_padding_x', v) }}
-                    className="border p-1 text-xs w-20" />
-                  <span className="w-28 text-xs ml-2">Pad Y</span>
-                  <input type="number" min="0" value={popupBadgeBgPaddingY}
-                    onChange={(e) => { const v = Math.max(0, parseInt(e.target.value) || 0); setPopupBadgeBgPaddingY(v); handleSetSetting('popup_badge_bg_padding_y', v) }}
-                    className="border p-1 text-xs w-20" />
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-28 text-xs">Posisi Badge X</span>
-                  <input type="number" value={popupBadgePosX}
-                    onChange={(e) => { const v = parseInt(e.target.value) || 0; setPopupBadgePosX(v); handleSetSetting('popup_badge_pos_x', v) }}
-                    className="border p-1 text-xs w-20" />
-                  <span className="w-28 text-xs ml-2">Posisi Badge Y</span>
-                  <input type="number" value={popupBadgePosY}
-                    onChange={(e) => { const v = parseInt(e.target.value) || 0; setPopupBadgePosY(v); handleSetSetting('popup_badge_pos_y', v) }}
-                    className="border p-1 text-xs w-20" />
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-28 text-xs">Font Opsi</span>
-                  <input type="number" min="1" value={popupOptionFontSize}
-                    onChange={(e) => { const v = parseInt(e.target.value) || 1; setPopupOptionFontSize(v); handleSetSetting('popup_option_font_size', v) }}
-                    className="border p-1 text-xs w-20" />
-                  <span className="w-28 text-xs ml-2">Pad X</span>
-                  <input type="number" min="0" value={popupOptionBgPaddingX}
-                    onChange={(e) => { const v = Math.max(0, parseInt(e.target.value) || 0); setPopupOptionBgPaddingX(v); handleSetSetting('popup_option_bg_padding_x', v) }}
-                    className="border p-1 text-xs w-20" />
-                  <span className="w-28 text-xs ml-2">Pad Y</span>
-                  <input type="number" min="0" value={popupOptionBgPaddingY}
-                    onChange={(e) => { const v = Math.max(0, parseInt(e.target.value) || 0); setPopupOptionBgPaddingY(v); handleSetSetting('popup_option_bg_padding_y', v) }}
-                    className="border p-1 text-xs w-20" />
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-28 text-xs">Posisi Opsi X</span>
-                  <input type="number" value={popupOptionPosX}
-                    onChange={(e) => { const v = parseInt(e.target.value) || 0; setPopupOptionPosX(v); handleSetSetting('popup_option_pos_x', v) }}
-                    className="border p-1 text-xs w-20" />
-                  <span className="w-28 text-xs ml-2">Posisi Opsi Y</span>
-                  <input type="number" value={popupOptionPosY}
-                    onChange={(e) => { const v = parseInt(e.target.value) || 0; setPopupOptionPosY(v); handleSetSetting('popup_option_pos_y', v) }}
-                    className="border p-1 text-xs w-20" />
-                </div>
+                <fieldset className="border border-slate-300 bg-slate-50 p-3">
+                  <legend className="px-1 text-sm font-semibold text-slate-900">Font Badge</legend>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input type="file" aria-label="Font badge popup" accept=".ttf" onChange={async (e) => {
+                      const file = e.target.files[0]
+                      if (file) {
+                        const dataUrl = await readFileAsDataURL(file)
+                        setPopupFontBadge(dataUrl)
+                        electronAPI?.setSetting('popup_font_badge', dataUrl)
+                      }
+                    }} className="min-w-0 flex-1" />
+                    {popupFontBadge && <span className="text-xs text-slate-600">Font tersimpan</span>}
+                    {popupFontBadge && (
+                      <button onClick={() => {
+                        setPopupFontBadge('')
+                        electronAPI?.deleteSetting('popup_font_badge')
+                      }} className="px-2 py-2 text-xs font-semibold text-red-700 hover:bg-red-50">Hapus</button>
+                    )}
+                  </div>
+                  <div className="mt-3 grid grid-cols-1 gap-2 min-[520px]:grid-cols-3">
+                    <label className="text-xs text-slate-700">Ukuran font (px)
+                      <input type="number" aria-label="Ukuran font badge (px)" min="1" value={popupBadgeFontSize}
+                        onChange={(e) => { const v = parseInt(e.target.value) || 1; setPopupBadgeFontSize(v); handleSetSetting('popup_badge_font_size', v) }}
+                        className="mt-1 w-full" />
+                    </label>
+                    <label className="text-xs text-slate-700">Padding X (px)
+                      <input type="number" aria-label="Padding horizontal badge (px)" min="0" value={popupBadgeBgPaddingX}
+                        onChange={(e) => { const v = Math.max(0, parseInt(e.target.value) || 0); setPopupBadgeBgPaddingX(v); handleSetSetting('popup_badge_bg_padding_x', v) }}
+                        className="mt-1 w-full" />
+                    </label>
+                    <label className="text-xs text-slate-700">Padding Y (px)
+                      <input type="number" aria-label="Padding vertikal badge (px)" min="0" value={popupBadgeBgPaddingY}
+                        onChange={(e) => { const v = Math.max(0, parseInt(e.target.value) || 0); setPopupBadgeBgPaddingY(v); handleSetSetting('popup_badge_bg_padding_y', v) }}
+                        className="mt-1 w-full" />
+                    </label>
+                  </div>
+                  <div className="mt-2 grid grid-cols-1 gap-2 min-[520px]:grid-cols-2">
+                    <label className="text-xs text-slate-700">Posisi X (px)
+                      <input type="number" aria-label="Posisi badge X (px)" value={popupBadgePosX}
+                        onChange={(e) => { const v = parseInt(e.target.value) || 0; setPopupBadgePosX(v); handleSetSetting('popup_badge_pos_x', v) }}
+                        className="mt-1 w-full" />
+                    </label>
+                    <label className="text-xs text-slate-700">Posisi Y (px)
+                      <input type="number" aria-label="Posisi badge Y (px)" value={popupBadgePosY}
+                        onChange={(e) => { const v = parseInt(e.target.value) || 0; setPopupBadgePosY(v); handleSetSetting('popup_badge_pos_y', v) }}
+                        className="mt-1 w-full" />
+                    </label>
+                  </div>
+                </fieldset>
+                <fieldset className="border border-slate-300 bg-slate-50 p-3">
+                  <legend className="px-1 text-sm font-semibold text-slate-900">Font Pertanyaan</legend>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input type="file" aria-label="Font pertanyaan popup" accept=".ttf" onChange={async (e) => {
+                      const file = e.target.files[0]
+                      if (file) {
+                        const dataUrl = await readFileAsDataURL(file)
+                        setPopupFontQuestion(dataUrl)
+                        electronAPI?.setSetting('popup_font_question', dataUrl)
+                      }
+                    }} className="min-w-0 flex-1" />
+                    {popupFontQuestion && <span className="text-xs text-slate-600">Font tersimpan</span>}
+                    {popupFontQuestion && (
+                      <button onClick={() => {
+                        setPopupFontQuestion('')
+                        electronAPI?.deleteSetting('popup_font_question')
+                      }} className="px-2 py-2 text-xs font-semibold text-red-700 hover:bg-red-50">Hapus</button>
+                    )}
+                  </div>
+                </fieldset>
+                <fieldset className="border border-slate-300 bg-slate-50 p-3">
+                  <legend className="px-1 text-sm font-semibold text-slate-900">Font Opsi</legend>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input type="file" aria-label="Font opsi popup" accept=".ttf" onChange={async (e) => {
+                      const file = e.target.files[0]
+                      if (file) {
+                        const dataUrl = await readFileAsDataURL(file)
+                        setPopupFontOption(dataUrl)
+                        electronAPI?.setSetting('popup_font_option', dataUrl)
+                      }
+                    }} className="min-w-0 flex-1" />
+                    {popupFontOption && <span className="text-xs text-slate-600">Font tersimpan</span>}
+                    {popupFontOption && (
+                      <button onClick={() => {
+                        setPopupFontOption('')
+                        electronAPI?.deleteSetting('popup_font_option')
+                      }} className="px-2 py-2 text-xs font-semibold text-red-700 hover:bg-red-50">Hapus</button>
+                    )}
+                  </div>
+                  <div className="mt-3 grid grid-cols-1 gap-2 min-[520px]:grid-cols-3">
+                    <label className="text-xs text-slate-700">Ukuran font (px)
+                      <input type="number" aria-label="Ukuran font opsi (px)" min="1" value={popupOptionFontSize}
+                        onChange={(e) => { const v = parseInt(e.target.value) || 1; setPopupOptionFontSize(v); handleSetSetting('popup_option_font_size', v) }}
+                        className="mt-1 w-full" />
+                    </label>
+                    <label className="text-xs text-slate-700">Padding X (px)
+                      <input type="number" aria-label="Padding horizontal opsi (px)" min="0" value={popupOptionBgPaddingX}
+                        onChange={(e) => { const v = Math.max(0, parseInt(e.target.value) || 0); setPopupOptionBgPaddingX(v); handleSetSetting('popup_option_bg_padding_x', v) }}
+                        className="mt-1 w-full" />
+                    </label>
+                    <label className="text-xs text-slate-700">Padding Y (px)
+                      <input type="number" aria-label="Padding vertikal opsi (px)" min="0" value={popupOptionBgPaddingY}
+                        onChange={(e) => { const v = Math.max(0, parseInt(e.target.value) || 0); setPopupOptionBgPaddingY(v); handleSetSetting('popup_option_bg_padding_y', v) }}
+                        className="mt-1 w-full" />
+                    </label>
+                  </div>
+                  <div className="mt-2 grid grid-cols-1 gap-2 min-[520px]:grid-cols-2">
+                    <label className="text-xs text-slate-700">Posisi X (px)
+                      <input type="number" aria-label="Posisi opsi X (px)" value={popupOptionPosX}
+                        onChange={(e) => { const v = parseInt(e.target.value) || 0; setPopupOptionPosX(v); handleSetSetting('popup_option_pos_x', v) }}
+                        className="mt-1 w-full" />
+                    </label>
+                    <label className="text-xs text-slate-700">Posisi Y (px)
+                      <input type="number" aria-label="Posisi opsi Y (px)" value={popupOptionPosY}
+                        onChange={(e) => { const v = parseInt(e.target.value) || 0; setPopupOptionPosY(v); handleSetSetting('popup_option_pos_y', v) }}
+                        className="mt-1 w-full" />
+                    </label>
+                  </div>
+                </fieldset>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 mb-1">Background Warna Solid</label>
-                  <input type="color" value={popupBgColor}
+                  <label htmlFor="control-popup-background-color" className="block text-xs font-semibold text-gray-500 mb-1">Background Warna Solid</label>
+                  <input id="control-popup-background-color" type="color" value={popupBgColor}
                     onChange={(e) => { setPopupBgColor(e.target.value); handleSetSetting('popup_bg_color', e.target.value) }}
                     className="border p-1 w-full h-9" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 mb-1">Background Gambar</label>
+                  <label htmlFor="control-popup-background-image" className="block text-xs font-semibold text-gray-500 mb-1">Background Gambar</label>
                   <div className="flex gap-2">
                     <input
+                      id="control-popup-background-image"
                       type="file"
                       accept="image/*"
                       onChange={async (e) => {
@@ -1718,7 +1750,7 @@ function Control() {
                       <button onClick={() => {
                         setPopupBgImage('')
                         electronAPI?.deleteSetting('popup_bg_image')
-                      }} className="bg-red-500 text-white px-2 py-1 text-sm rounded">Hapus</button>
+                      }} className="bg-red-700 text-white px-3 py-2 text-sm hover:bg-red-800">Hapus</button>
                     )}
                   </div>
                   {popupBgImage && <img src={popupBgImage} className="h-12 mt-1 object-contain" alt="preview" />}
