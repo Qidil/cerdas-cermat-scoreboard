@@ -80,7 +80,7 @@ Tantangan terbesar dalam pembuatan aplikasi ini:
 2. **Native SQLite di Electron**: native module `sqlite3` harus di-rebuild ulang (`@electron/rebuild`) untuk setiap versi Electron yang berbeda.
 3. **Kustomisasi tampilan real-time**: gambar dan font diupload sebagai base64 dan langsung dirender tanpa restart aplikasi.
 4. **Distribusi .exe portable**: satu folder portable yang bisa jalan langsung dari flashdisk tanpa instalasi.
-5. **Ukuran distribusi**: file `.exe` portable berkisar 220-360 MB (tergantung versi dependency) melebihi batas 100 MB GitHub, distribusi via Google Drive.
+5. **Ukuran distribusi**: file `.exe` portable berkisar 220-360 MB (tergantung versi dependency) melebihi batas 100 MB GitHub, sehingga distribusi lewat asset GitHub Release berupa file zip.
 
 ---
 
