@@ -151,8 +151,8 @@ scoretrix/
 ### 1. Clone & Install Dependencies
 
 ```bash
-git clone https://github.com/Qidil/cerdas-cermat-scoreboard.git
-cd cerdas-cermat-scoreboard
+git clone https://github.com/Qidil/scoretrix.git
+cd scoretrix
 npm install
 cd frontend && npm install && cd ..
 npx @electron/rebuild
@@ -241,7 +241,4 @@ Saat production (`.exe`), data aplikasi (database, backup, gambar) disimpan di:
 - **Linux:** `~/.config/cerdas-cermat-scoreboard/`
 - **macOS:** `~/Library/Application Support/cerdas-cermat-scoreboard/`
 
-### Download Langsung
-
-Alternatif, download `.exe` yang sudah jadi (Google Drive):
-[Klik di sini](https://drive.google.com/drive/u/1/folders/1GyO5aDpVRsyr9xK_pBO4mlJ1T9vkCoLR)
+> Nama folder `cerdas-cermat-scoreboard` sengaja dipertahankan sebagai user data legacy agar data pengguna dari versi sebelumnya tetap terbaca, meski nama aplikasi dan repo sekarang `scoretrix`.

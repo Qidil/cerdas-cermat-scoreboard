@@ -7,6 +7,11 @@ frontend/dist
 backups/
 skills-lock.json
 .agents/
-.opencode/
 project-context/
 release/
+.codex/
+.impeccable/
+.playwright-mcp/
+backups/
+tests/
+.opencode/
